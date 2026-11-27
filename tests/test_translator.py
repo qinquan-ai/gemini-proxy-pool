@@ -1,7 +1,7 @@
 import unittest
 
-from app.core.thought_signatures import thought_signature_store
-from app.core.translator import content_to_parts, openai_to_gemini
+from app.gateway.capability.protocol.thought_signatures import thought_signature_store
+from app.gateway.capability.protocol.translator import content_to_parts, openai_to_gemini
 
 
 class TranslatorTests(unittest.TestCase):

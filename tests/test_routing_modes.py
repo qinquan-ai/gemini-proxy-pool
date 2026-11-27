@@ -16,7 +16,7 @@ from app.main import (
     parse_route_spec,
     slot_registry,
 )
-from app.scheduling.policy import DeadlineBelowFloor
+from app.gateway.pipeline.route import DeadlineBelowFloor
 
 
 def make_request(headers: dict | None = None, query: str = "") -> Request:

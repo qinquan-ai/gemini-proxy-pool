@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from app.core.responses_adapter import (
+from app.gateway.capability.protocol.responses_adapter import (
     chat_completion_to_response,
     responses_to_chat_request,
     sse_event,

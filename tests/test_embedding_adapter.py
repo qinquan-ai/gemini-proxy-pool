@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from app.core.embedding_adapter import (
+from app.gateway.capability.protocol.embedding_adapter import (
     EmbeddingInputError,
     build_batch_payload,
     embedding_response_to_openai,

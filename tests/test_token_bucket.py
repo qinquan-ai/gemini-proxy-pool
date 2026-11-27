@@ -5,7 +5,7 @@ import unittest
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from app.scheduling.limits import (
+from app.gateway.capability.quota.limits import (
     RATE_RATIO,
     SlotRegistry,
     SlotRejection,

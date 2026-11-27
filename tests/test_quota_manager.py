@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from app.core.key_manager import KeyManager, PACIFIC_TZ
+from app.gateway.capability.keypool.key_manager import KeyManager, PACIFIC_TZ
 
 
 class MutableClock:

@@ -129,28 +129,50 @@ Gemini CLI 0.51 可保留 `gemini-api-key` 认证模式，并设置
 `gateway` 认证类型，直接选择该类型会报 `Invalid auth method selected.`。
 原生协议路径无需 OpenAI 格式转换。
 
-## 网关调用链
+## 目录主轴与网关调用链
+
+第一层主轴是**端点**：`app/endpoints/{chat,responses,embeddings,native,models,admin}/`。
+共享核心在 `app/gateway/`，内部按阶段切；`app/bootstrap/` 是进程级单例，
+`app/config/` 是配置单一真源，`app/shared/` 是跨作用域工具。
+
+```text
+app/main.py / app/cli.py   薄入口：只调用一次 bootstrap
+app/endpoints/*/           端点适配：鉴权、参数校验、调用 gateway
+app/gateway/pipeline/      编排：build → route → execute → deliver → streaming
+app/gateway/capability/    能力：protocol / quota / keypool / errors
+app/bootstrap/             进程单例：app、KeyManager、SlotRegistry、trace、鉴权
+app/config/                配置键与派生路径单一真源
+app/shared/                跨作用域通用工具
+```
+
+跨作用域只能 import 目录 barrel，禁止穿透到目录内文件。门禁：
+
+```bash
+venv/Scripts/python.exe scripts/check_architecture.py
+```
+
+调用链（一次逻辑请求只有一条路径）：
 
 ```text
 Codex / OpenCode / Aider / TransFlow
         │ OpenAI Chat、Responses 或原生 Gemini 请求
         ▼
-准入（api）：鉴权、模型校验、超时区间裁决
+endpoints：鉴权、模型校验、超时区间裁决
         ▼
-producer：请求体构造 + RouteSpec（模型数组、两个路由开关、预算）
+pipeline/build：请求体构造 + RouteSpec（模型数组、两个路由开关、预算）
         ▼
-scheduling：候选构造（first-fit）+ 令牌桶授予
+pipeline/route：候选构造（first-fit）+ 令牌桶授予
         ▼
-consumer/dispatch：逐个候选执行，每次尝试独立 acquire / settle
+pipeline/execute：逐个候选执行，每次尝试独立 acquire / settle
         ▼
 Gemini generateContent / streamGenerateContent
         ▼
-结算（quota）：used_today、冷却、熔断、最近 20 次耗时
+capability/quota 结算：used_today、冷却、熔断、最近 20 次耗时
         ▼
 OpenAI Chat / Responses / 原生格式返回客户端
 ```
 
-单次逻辑请求只有一条执行路径，不再有「四个模式 + 对冲三并发」的分叉。
+不再有「四个模式 + 对冲三并发」的分叉。
 
 它目前属于单厂商 Gemini 网关，不是完整的多厂商路由器。所有入口共享一个 Key 池，
 因此不会因为增加客户端而绕过项目配额，只会获得统一的故障切换和协议兼容。
