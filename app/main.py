@@ -43,6 +43,6 @@ from app.execution.classify import (  # noqa: F401
     retry_after_seconds,
     usage_metadata_from_sse_tail,
 )
-from app.api import admin, native, openai  # noqa: F401
+from app.api import admin, embeddings, native, openai  # noqa: F401
 
 __all__ = ["app"]

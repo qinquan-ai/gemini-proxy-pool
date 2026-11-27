@@ -132,6 +132,30 @@ CANONICAL_MODELS = {
         "is_core": False,
         "category": "开源文本（TPM 仅 16K）",
     },
+    # ---------- Embedding：单独一族，不参与聊天模型降级 ----------
+    # 2026-11-27 AI Studio 限流页实测：两个条目各有独立配额，互不共享。
+    #   Gemini Embedding 1 (= gemini-embedding-001): 100 RPM / 30K TPM / 1000 RPD
+    #   Gemini Embedding 2 (= gemini-embedding-2):   100 RPM / 30K TPM / 1000 RPD
+    # 限流页只给 RPM/TPM/RPD，未给 TPD；按 1000 次 × 30K 的上界留 30M 记账，
+    # 实际限制由 RPM/RPD 先触发，TPD 不作为瓶颈。
+    "gemini-embedding-001": {
+        "limit_rpm": 100,
+        "limit_rpd": 1000,
+        "limit_tpd": 30_000_000,
+        "tpm": 30_000,
+        "tier": "embedding",
+        "is_core": False,
+        "category": "嵌入（Embedding 1）",
+    },
+    "gemini-embedding-2": {
+        "limit_rpm": 100,
+        "limit_rpd": 1000,
+        "limit_tpd": 30_000_000,
+        "tpm": 30_000,
+        "tier": "embedding",
+        "is_core": False,
+        "category": "嵌入（Embedding 2）",
+    },
 }
 
 # 不常用模型：必须是 CANONICAL_MODELS 的子集。
@@ -140,6 +164,8 @@ UNCOMMON_MODELS = (
     "gemini-3-flash-preview",
     "gemma-4-31b-it",
     "gemma-4-26b-a4b-it",
+    "gemini-embedding-001",
+    "gemini-embedding-2",
 )
 
 # 常用模型 = 支持数组去掉不常用部分，保持定义顺序

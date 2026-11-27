@@ -91,6 +91,13 @@ def build_timeout_profiles() -> dict[str, TimeoutProfile]:
             _env_float("TIMEOUT_TEXT_CEIL_S", 150.0),
             ttfb,
         ),
+        # 嵌入是单批短请求。沿用 chat 的 45s 下限会让短预算调用方直接 400。
+        "embedding": TimeoutProfile(
+            "embedding",
+            _env_float("TIMEOUT_EMBEDDING_FLOOR_S", 5.0),
+            _env_float("TIMEOUT_EMBEDDING_DEFAULT_S", 30.0),
+            _env_float("TIMEOUT_EMBEDDING_CEIL_S", 90.0),
+        ),
     }
 
 

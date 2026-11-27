@@ -106,10 +106,17 @@ burst = round(rpm × 0.2)        至少 1
 | `GET` | `/v1/quota` | 额度摘要；带 `?model=` 返回逐 Key 的令牌、冷却与耗时明细 |
 | `GET` | `/v1/models` | 配置允许的模型列表 |
 | `POST` | `/v1/chat/completions` | OpenAI 兼容对话接口 |
+| `POST` | `/v1/embeddings` | OpenAI 兼容嵌入接口（转 Gemini `batchEmbedContents`） |
 | `POST` | `/v1/responses` | OpenAI Responses 兼容接口（无服务端历史存储） |
 | `POST` | `/v1beta/models/{model}:generateContent` | Gemini 原生协议网关，用于 Gemini CLI 主模型 |
 | `POST` | `/v1beta/models/{model}:streamGenerateContent` | Gemini 原生流式协议网关 |
 | `POST` | `/mcp` | Streamable HTTP MCP（视频分析工具） |
+
+`/v1/embeddings` 支持 `gemini-embedding-001` 与 `gemini-embedding-2`，默认 3072 维，
+可用 `dimensions` 降到 768；两者在 AI Studio 是两个独立配额条目（各 100 RPM / 30K TPM /
+1000 RPD），按 `(Key, 模型)` 分别记账，不参与聊天模型降级，也不接受 `fallback_models`。
+请求头 `X-Embedding-Task-Type` 可指定 Gemini 的 `taskType`。实测细节见
+`docs/gemini_rate_limits_status.md` 第八节。
 
 `/v1/responses` 会复用同一套 Gemini 翻译、Key 轮询和故障切换逻辑。
 客户端必须发送完整上下文；当前不支持通过 `previous_response_id` 在网关端恢复历史。
