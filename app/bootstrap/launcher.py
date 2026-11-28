@@ -8,7 +8,7 @@ import os
 
 import uvicorn
 
-from app.config import ConfigKey, get as cfg_get
+from app.config import ConfigKey, get as cfg_get, validate_required
 
 
 def main() -> None:
@@ -21,10 +21,12 @@ def main() -> None:
                         help="Enable auto-reload on code changes")
     args = parser.parse_args()
 
-    host = args.host or cfg_get(ConfigKey.PROXY_HOST, "127.0.0.1")
-    port = args.port or int(cfg_get(ConfigKey.PROXY_PORT, "8008"))
+    validate_required()
+
+    host = args.host or cfg_get(ConfigKey.PROXY_HOST)
+    port = args.port or int(cfg_get(ConfigKey.PROXY_PORT))
     reload_enabled = args.reload or (
-        cfg_get(ConfigKey.PROXY_RELOAD, "false").lower() == "true"
+        cfg_get(ConfigKey.PROXY_RELOAD).lower() == "true"
     )
     display_host = "localhost" if host in ("127.0.0.1", "0.0.0.0") else host
 

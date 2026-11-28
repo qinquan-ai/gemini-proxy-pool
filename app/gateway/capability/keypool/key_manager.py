@@ -9,6 +9,7 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
+from app.config import ConfigKey, get as cfg_get
 from app.gateway.capability.keypool.catalog import (
     CANONICAL_MODELS, DEFAULT_FALLBACK_RPD, DEFAULT_FALLBACK_TPD,
     DEFAULT_MODEL_RPD, DEPRECATED_MODELS, PACIFIC_TZ, PERSISTED_FIELDS,
@@ -41,20 +42,18 @@ class KeyManager(KeyLedgerMixin, KeySchedulingMixin, KeyStatusMixin):
         if state_file is not None:
             self.state_file = Path(state_file).resolve()
         elif keys_value is None:
-            configured_state = os.getenv(
-                "KEY_POOL_STATE_FILE", "data/key_pool_state.json"
-            ).strip()
+            configured_state = cfg_get(ConfigKey.KEY_POOL_STATE_FILE).strip()
             self.state_file = (
                 Path(configured_state).resolve() if configured_state else None
             )
         else:
             self.state_file = None
         self.default_rate_limit_cooldown = int(
-            os.getenv("RATE_LIMIT_COOLDOWN_SECONDS", "5")
+            cfg_get(ConfigKey.RATE_LIMIT_COOLDOWN_SECONDS)
         )
-        self.transient_cooldown = int(os.getenv("TRANSIENT_COOLDOWN_SECONDS", "3"))
+        self.transient_cooldown = int(cfg_get(ConfigKey.TRANSIENT_COOLDOWN_SECONDS))
 
-        keys_str = os.getenv("GEMINI_KEYS", "") if keys_value is None else keys_value
+        keys_str = cfg_get(ConfigKey.GEMINI_KEYS) if keys_value is None else keys_value
         if keys_str:
             # 支持两种分隔：换行与逗号；支持两种标识：“account_id|key” 与旧的 “名称|key”
             import re as _re
@@ -81,7 +80,7 @@ class KeyManager(KeyLedgerMixin, KeySchedulingMixin, KeyStatusMixin):
                 name = _accounts.get(acc_id, {}).get("name") or f"account-{acc_id}"
                 self._add_key(name, key, account_id=acc_id)
         elif keys_value is None:
-            single_key = os.getenv("GEMINI_API_KEY", "").strip()
+            single_key = cfg_get(ConfigKey.GEMINI_API_KEY).strip()
             if single_key:
                 self._add_key("Default", single_key)
         self._load_state()

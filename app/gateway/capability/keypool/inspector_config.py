@@ -16,6 +16,7 @@ from app.config import (
     LEGACY_PROFILE_DIR as LEGACY_PROFILE_DIR_PATH,
     PROFILE_ROOT as PROFILE_ROOT_PATH,
     SNAPSHOTS_DIR as SNAPSHOTS_DIR_PATH,
+    ConfigKey, get as cfg_get,
 )
 
 
@@ -33,8 +34,8 @@ LEGACY_PROFILE_DIR = LEGACY_PROFILE_DIR_PATH
 
 SNAPSHOTS_DIR = SNAPSHOTS_DIR_PATH
 
-def _env(name: str, default: str = "") -> str:
-    return (os.environ.get(name) or "").strip() or default
+def _env(key: str, default: str = "") -> str:
+    return cfg_get(key, default).strip() or default
 
 def resolve_ai_studio_url(account: str = "") -> str:
     """STUDIO_AI_URL 优先；其次 STUDIO_AI_PROJECT_ID；最后按账号自动取 project_id。
@@ -42,11 +43,11 @@ def resolve_ai_studio_url(account: str = "") -> str:
     account 可以是 account_id（"2"）、名字（"edis"）或邮箱，
     这样查任意账号额度都不用再手拼 URL。
     """
-    explicit = _env("STUDIO_AI_URL")
+    explicit = _env(ConfigKey.STUDIO_AI_URL)
     if explicit:
         return explicit
 
-    project = _env("STUDIO_AI_PROJECT_ID")
+    project = _env(ConfigKey.STUDIO_AI_PROJECT_ID)
     if not project and account:
         try:
             from app.gateway.capability.keypool import project_for_ident
@@ -61,7 +62,7 @@ def resolve_ai_studio_url(account: str = "") -> str:
 
 def resolve_cdp_port() -> int:
     """Chrome 远程调试端口，被占用时用 STUDIO_CDP_PORT 改。"""
-    raw = _env("STUDIO_CDP_PORT")
+    raw = _env(ConfigKey.STUDIO_CDP_PORT)
     try:
         return int(raw) if raw else 9222
     except ValueError:
@@ -72,7 +73,7 @@ def find_system_chrome() -> str:
 
     不再返回一个不存在的路径——那会让 Playwright 抛一个很难懂的启动错误。
     """
-    env_path = _env("STUDIO_CHROME_PATH")
+    env_path = _env(ConfigKey.STUDIO_CHROME_PATH)
     if env_path:
         if os.path.isfile(env_path):
             return env_path
@@ -96,7 +97,7 @@ def resolve_profile_dir(account: str = "") -> Path:
     三个 Key 分属三个独立 Google 账号，Cookie 不通用，必须各自一份 profile。
     未指定账号时回落到旧目录（data/studio_chrome_profile），保证初号机已有登录态不断。
     """
-    name = (account or _env("STUDIO_ACCOUNT", "default")).strip() or "default"
+    name = (account or _env(ConfigKey.STUDIO_ACCOUNT, "default")).strip() or "default"
     safe = "".join(ch if (ch.isalnum() or ch in "-_") else "_" for ch in name)
     target = PROFILE_ROOT / safe
     if safe == "default" and not target.exists() and LEGACY_PROFILE_DIR.is_dir():

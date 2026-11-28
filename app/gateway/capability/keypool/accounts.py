@@ -14,6 +14,8 @@ import json
 import os
 from typing import Any, Dict, Optional
 
+from app.config import ConfigKey, get as cfg_get
+
 # 内置默认值：即使 .env 没配 GEMINI_ACCOUNTS，也能直接用 --account 1/2/3
 DEFAULT_ACCOUNTS = (
     {
@@ -42,7 +44,7 @@ def load_accounts() -> Dict[int, Dict[str, Any]]:
 
     `.env` 的 GEMINI_ACCOUNTS 为 JSON 数组时优先使用，否则用内置默认值。
     """
-    raw = (os.environ.get("GEMINI_ACCOUNTS") or "").strip()
+    raw = cfg_get(ConfigKey.GEMINI_ACCOUNTS).strip()
     items: Any = []
     if raw:
         try:

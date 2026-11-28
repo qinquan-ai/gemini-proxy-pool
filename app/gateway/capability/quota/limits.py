@@ -18,6 +18,7 @@ import time
 from collections import deque
 from dataclasses import dataclass
 
+from app.config import ConfigKey, get as cfg_get
 from app.gateway.capability.keypool import CANONICAL_MODELS
 
 # 稳态占比与突发占比分开固定，不做配置项：
@@ -34,7 +35,7 @@ from app.gateway.capability.quota.quota import (
 )
 
 def rate_limit_mode() -> str:
-    raw = os.getenv("RATE_LIMIT_MODE", "shadow").strip().lower()
+    raw = cfg_get(ConfigKey.RATE_LIMIT_MODE).strip().lower()
     return raw if raw in ("off", "shadow", "enforce") else "shadow"
 
 RECENT_COST_SAMPLES = 20
@@ -94,9 +95,9 @@ class SlotRegistry:
         self._would_wait = 0
         self._would_exhaust = 0
         self.mode = mode or rate_limit_mode()
-        self.transient_cooldown_s = _env_float("TRANSIENT_COOLDOWN_S", 3.0)
-        self.fail_threshold = int(_env_float("SLOT_FAIL_THRESHOLD", 2.0))
-        self.fail_cooldown_s = _env_float("SLOT_FAIL_COOLDOWN_S", 300.0)
+        self.transient_cooldown_s = _env_float(ConfigKey.TRANSIENT_COOLDOWN_S, 3.0)
+        self.fail_threshold = int(_env_float(ConfigKey.SLOT_FAIL_THRESHOLD, 2.0))
+        self.fail_cooldown_s = _env_float(ConfigKey.SLOT_FAIL_COOLDOWN_S, 300.0)
 
     # ---------- 查询 ----------
 

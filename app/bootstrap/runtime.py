@@ -2,7 +2,9 @@ import hmac
 import logging
 import os
 
-from app.config import APP_ROOT, STATIC_DIR as STATIC_DIR_PATH, get as cfg_get
+from app.config import (
+    APP_ROOT, STATIC_DIR as STATIC_DIR_PATH, ConfigKey, get as cfg_get,
+)
 import re
 import time
 import uuid
@@ -22,33 +24,31 @@ from app.gateway.capability.quota import SlotRegistry
 # Configure standard logger to match uvicorn
 logger = logging.getLogger("uvicorn.error")
 logging.basicConfig(
-    level=os.getenv("LOG_LEVEL", "INFO").upper(),
+    level=cfg_get(ConfigKey.LOG_LEVEL).upper(),
     format="%(asctime)s %(levelname)s %(message)s",
 )
 
 
-DEFAULT_MODEL = os.getenv("GEMINI_DEFAULT_MODEL", "gemini-3.5-flash-lite")
+DEFAULT_MODEL = cfg_get(ConfigKey.GEMINI_DEFAULT_MODEL)
 
 
 AVAILABLE_MODELS = [
     model.strip()
-    for model in os.getenv("GEMINI_MODELS", DEFAULT_MODEL).split(",")
+    for model in cfg_get(ConfigKey.GEMINI_MODELS, DEFAULT_MODEL).split(",")
     if model.strip()
 ]
 
 
-PROXY_API_TOKEN = os.getenv("PROXY_API_TOKEN", "").strip()
+PROXY_API_TOKEN = cfg_get(ConfigKey.PROXY_API_TOKEN).strip()
 
 
-REQUEST_TIMEOUT_SECONDS = float(os.getenv("REQUEST_TIMEOUT_SECONDS", "180"))
+REQUEST_TIMEOUT_SECONDS = float(cfg_get(ConfigKey.REQUEST_TIMEOUT_SECONDS))
 
 
-MAX_RETRY_AFTER_SECONDS = int(os.getenv("MAX_RETRY_AFTER_SECONDS", "86400"))
+MAX_RETRY_AFTER_SECONDS = int(cfg_get(ConfigKey.MAX_RETRY_AFTER_SECONDS))
 
 
-PERMISSION_COOLDOWN_SECONDS = int(
-    os.getenv("PERMISSION_COOLDOWN_SECONDS", "300")
-)
+PERMISSION_COOLDOWN_SECONDS = int(cfg_get(ConfigKey.PERMISSION_COOLDOWN_SECONDS))
 
 
 MODEL_PATTERN = re.compile(r"^[A-Za-z0-9._-]+$")
@@ -164,10 +164,7 @@ def get_http_client(request: Request) -> httpx.AsyncClient:
 
 allowed_origins = [
     origin.strip()
-    for origin in os.getenv(
-        "PROXY_CORS_ORIGINS",
-        "http://127.0.0.1:8008,http://localhost:8008,tauri://localhost",
-    ).split(",")
+    for origin in cfg_get(ConfigKey.PROXY_CORS_ORIGINS).split(",")
     if origin.strip()
 ]
 

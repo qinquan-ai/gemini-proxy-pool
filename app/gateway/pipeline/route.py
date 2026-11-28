@@ -17,6 +17,7 @@ from urllib.parse import unquote
 from fastapi import HTTPException, Request
 
 from app.bootstrap import DEFAULT_MODEL, MODEL_PATTERN
+from app.config import ConfigKey, get as cfg_get
 
 RETRY_POLICIES = ("family", "fail-fast")
 
@@ -75,7 +76,7 @@ class RouteSpec:
         if self.fail_fast:
             return 1
         try:
-            configured = int(os.getenv("RETRY_MAX_PER_REQUEST", "3"))
+            configured = int(cfg_get(ConfigKey.RETRY_MAX_PER_REQUEST))
         except ValueError:
             configured = 3
         return max(1, configured, len(self.models) * 2)

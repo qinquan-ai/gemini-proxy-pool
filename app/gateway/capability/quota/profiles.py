@@ -18,6 +18,7 @@ import time
 from collections import deque
 from dataclasses import dataclass
 
+from app.config import get as cfg_get
 from app.gateway.capability.keypool import CANONICAL_MODELS
 
 # 稳态占比与突发占比分开固定，不做配置项：
@@ -26,7 +27,7 @@ from app.gateway.capability.keypool import CANONICAL_MODELS
 # 留 10% 缓冲：我方滑动窗口与上游固定窗口不重合时可能叠加
 
 def _env_float(name: str, default: float) -> float:
-    raw = os.getenv(name, "").strip()
+    raw = cfg_get(name, str(default)).strip()
     if not raw:
         return default
     try:

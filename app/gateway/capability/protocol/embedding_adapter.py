@@ -16,13 +16,11 @@ HTTP 适配在 api/embeddings.py，上游调用在 consumer/embedding.py。
 - text-embedding-004 / text-embedding-005 / gemini-embedding-1.0 元数据均 404。
 """
 
-import os
+from app.config import ConfigKey, get as cfg_get
 
 from app.shared import request_tag
 
-DEFAULT_EMBEDDING_MODEL = os.getenv(
-    "GEMINI_EMBEDDING_MODEL", "gemini-embedding-001"
-).strip() or "gemini-embedding-001"
+DEFAULT_EMBEDDING_MODEL = cfg_get(ConfigKey.GEMINI_EMBEDDING_MODEL).strip() or "gemini-embedding-001"
 
 # 文档化支持的嵌入模型。白名单防止任意模型名进账本和上游 URL。
 # 2026-11-27 实测：两个模型元数据 200、batchEmbedContents 200、降维 768 生效。
