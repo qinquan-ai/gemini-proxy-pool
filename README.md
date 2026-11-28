@@ -131,7 +131,7 @@ Gemini CLI 0.51 可保留 `gemini-api-key` 认证模式，并设置
 
 ## 目录主轴与网关调用链
 
-第一层主轴是**端点**：`app/endpoints/{chat,responses,embeddings,native,models,admin}/`。
+第一层主轴是**端点**：`app/endpoints/{chat,embeddings,models,native,admin}/`。Responses 端点与 Chat 共用鉴权和路由辅助，留在 `chat/` 作用域。
 共享核心在 `app/gateway/`，内部按阶段切；`app/bootstrap/` 是进程级单例，
 `app/config/` 是配置单一真源，`app/shared/` 是跨作用域工具。
 
@@ -141,11 +141,11 @@ app/endpoints/*/           端点适配：鉴权、参数校验、调用 gateway
 app/gateway/pipeline/      编排：build → route → execute → deliver → streaming
 app/gateway/capability/    能力：protocol / quota / keypool / errors
 app/bootstrap/             进程单例：app、KeyManager、SlotRegistry、trace、鉴权
-app/config/                配置键与派生路径单一真源
+app/config/                配置键、默认值与派生路径单一真源
 app/shared/                跨作用域通用工具
 ```
 
-跨作用域只能 import 目录 barrel，禁止穿透到目录内文件。门禁：
+跨作用域只能 import 目录 barrel，禁止穿透到目录内文件；不允许空目录或占位层。门禁：
 
 ```bash
 venv/Scripts/python.exe scripts/check_architecture.py
