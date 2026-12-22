@@ -46,6 +46,7 @@ class RouteSpec:
     timeout_s: float
     retry_policy: str
     is_stream: bool
+    stall_s: float | None = None
     batch_id: str = ""
     timeout_note: str = ""
     received_at: float = field(default_factory=time.time)
@@ -132,11 +133,13 @@ def _extract_retry_policy(request: Request, body_dict: dict | None) -> str:
     return value if value in RETRY_POLICIES else "family"
 
 
-def _extract_timeout_ms(request: Request, body_dict: dict | None) -> float | None:
+def _extract_ms(
+    request: Request, header: str, body_dict: dict | None, body_key: str
+) -> float | None:
     raw = (
-        request.headers.get("x-request-timeout-ms")
-        or request.query_params.get("request_timeout_ms")
-        or (body_dict or {}).get("request_timeout_ms")
+        request.headers.get(header)
+        or request.query_params.get(body_key)
+        or (body_dict or {}).get(body_key)
     )
     if raw in (None, ""):
         return None
@@ -167,7 +170,8 @@ def parse_route_spec(
         lock_key = True  # 由候选层挑第一个可用 Key
 
     profile = timeouts_for(model)
-    requested = _extract_timeout_ms(request, body_dict)
+    requested = _extract_ms(request, "x-request-timeout-ms", body_dict, "request_timeout_ms")
+    stall_s = _extract_ms(request, "x-stream-stall-ms", body_dict, "stream_stall_ms")
     effective, note = profile.clamp(requested)
     if effective is None:
         raise DeadlineBelowFloor(model, profile.floor_s, requested or 0.0)
@@ -189,6 +193,7 @@ def parse_route_spec(
         timeout_s=effective,
         retry_policy=_extract_retry_policy(request, body_dict),
         is_stream=is_stream,
+        stall_s=stall_s,
         batch_id=(request.headers.get("x-batch-id") or "").strip()[:64],
         timeout_note=note or "",
     )

@@ -187,13 +187,14 @@ class RoutingModesTests(unittest.TestCase):
 
         # 区间内按报的值
         spec_mid = parse_route_spec(
-            make_request({"x-request-timeout-ms": "60000"}),
+            make_request({"x-request-timeout-ms": "60000", "x-stream-stall-ms": "12500"}),
             None,
             model="gemini-3.8-flash",
-            is_stream=False,
+            is_stream=True,
             timeouts_for=slot_registry.timeouts_for,
         )
         self.assertEqual(spec_mid.timeout_s, 60.0)
+        self.assertEqual(spec_mid.stall_s, 12.5)
 
     def test_04_deadline_below_floor_returns_400(self):
         resp = self.client.post(

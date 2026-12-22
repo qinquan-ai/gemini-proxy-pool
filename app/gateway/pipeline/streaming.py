@@ -14,6 +14,7 @@ from app.gateway.capability.errors import (
     usage_metadata_from_payload,
 )
 from app.bootstrap import key_pool, logger, slot_registry
+from app.config import ConfigKey, get as cfg_get
 
 STREAM_READ_GAP_S = 60.0
 
@@ -106,16 +107,23 @@ async def stream_with_retry(
 
     upstream: httpx.Response = result.payload
     deadline = spec.deadline()
+    try:
+        default_stall = float(cfg_get(ConfigKey.STREAM_STALL_S))
+    except ValueError:
+        default_stall = STREAM_READ_GAP_S
+    raw_stall = getattr(spec, "stall_s", None)
+    stall_s = max(1.0, min(raw_stall if raw_stall is not None else default_stall, spec.timeout_s))
     usage: dict = {}
     outcome = "timeout"
     try:
         iterator = upstream.aiter_lines()
         while True:
-            if time.time() > deadline:
+            remaining = deadline - time.time()
+            if remaining <= 0:
                 break
             try:
                 line = await asyncio.wait_for(
-                    iterator.__anext__(), timeout=STREAM_READ_GAP_S
+                    iterator.__anext__(), timeout=min(stall_s, remaining)
                 )
             except StopAsyncIteration:
                 outcome = "ok"
@@ -164,6 +172,15 @@ async def stream_with_retry(
 
     if outcome == "ok":
         yield _sse_chunk(chat_id, created_at, winner.model, {}, "stop")
+    else:
+        err_payload = {
+            "error": {
+                "message": "Stream stalled or exceeded request deadline",
+                "type": "timeout_error",
+                "code": "stream_timeout",
+            }
+        }
+        yield f"data: {json.dumps(err_payload, ensure_ascii=False)}\n\n"
     yield "data: [DONE]\n\n"
 
 
