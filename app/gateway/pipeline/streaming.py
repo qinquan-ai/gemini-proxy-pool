@@ -147,7 +147,7 @@ async def stream_with_retry(
                     winner.model,
                     {"content": "".join(text_chunks)},
                 )
-            if tool_calls:
+            elif tool_calls:
                 yield _sse_chunk(
                     chat_id,
                     created_at,
@@ -155,6 +155,10 @@ async def stream_with_retry(
                     {"tool_calls": tool_calls},
                     "tool_calls",
                 )
+            else:
+                # Thinking / usage-only frame from Gemini: emit SSE keepalive so
+                # downstream clients do not misclassify thinking time as a stall.
+                yield ": keepalive\n\n"
     finally:
         await upstream.aclose()
         registry.settle(
