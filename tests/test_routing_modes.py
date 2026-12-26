@@ -208,7 +208,7 @@ class RoutingModesTests(unittest.TestCase):
         self.assertEqual(resp.status_code, 400)
         body = resp.json()["error"]
         self.assertEqual(body["reason"], "deadline_below_floor")
-        self.assertEqual(body["floor_ms"], 20000)
+        self.assertEqual(body["floor_ms"], 3000)
         self.assertEqual(resp.headers.get("x-slot-reason"), "deadline_below_floor")
 
     @patch("httpx.AsyncClient.get")

@@ -18,13 +18,13 @@ class KeyManagerTests(unittest.TestCase):
     def setUp(self):
         self.clock = MutableClock()
         self.manager = KeyManager(
-            keys_value="one|key-one,two|key-two,three|key-three",
+            keys_value="101|key-one,102|key-two,103|key-three",
             clock=self.clock,
         )
 
     def test_round_robin(self):
         selected = [self.manager.acquire_key()["name"] for _ in range(4)]
-        self.assertEqual(selected, ["one", "two", "three", "one"])
+        self.assertEqual(selected, ["account-101", "account-102", "account-103", "account-101"])
 
     def test_all_cooling_returns_none(self):
         for _ in range(3):
@@ -44,13 +44,13 @@ class KeyManagerTests(unittest.TestCase):
         )
         self.clock.value += 61
         names = [self.manager.acquire_key()["name"] for _ in range(3)]
-        self.assertIn("one", names)
+        self.assertIn("account-101", names)
 
     def test_disabled_key_is_skipped(self):
         first = self.manager.acquire_key()
         self.manager.mark_failure(first["key"], reason="invalid", disable=True)
         selected = [self.manager.acquire_key()["name"] for _ in range(3)]
-        self.assertNotIn("one", selected)
+        self.assertNotIn("account-101", selected)
 
     def test_status_tracks_in_flight_and_success(self):
         selected = self.manager.acquire_key()
@@ -67,7 +67,7 @@ class KeyManagerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             state_file = Path(directory) / "key-pool.json"
             first = KeyManager(
-                keys_value="primary|secret-api-key",
+                keys_value="101|secret-api-key",
                 clock=self.clock,
                 state_file=state_file,
             )
@@ -88,7 +88,7 @@ class KeyManagerTests(unittest.TestCase):
             self.assertEqual(json.loads(persisted_text)["version"], 1)
 
             restored = KeyManager(
-                keys_value="primary|secret-api-key",
+                keys_value="101|secret-api-key",
                 clock=self.clock,
                 state_file=state_file,
             ).get_status()

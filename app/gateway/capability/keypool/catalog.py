@@ -66,6 +66,8 @@ CANONICAL_MODELS = {
         "is_core": False,
         "category": "Flash 备用（页面未列）",
     },
+    # 2026-12-26 快照中限流页已不单列、ListModels 未列，ListQuotaModels 中挂于
+    # gemini-3.5-flash-lite 组及独立条目；12-26 Round 2 实测 HTTP 200 可用（3.17s）。
     "gemini-2.5-flash": {
         "limit_rpm": 5,
         "limit_rpd": 20,
@@ -77,6 +79,7 @@ CANONICAL_MODELS = {
     },
     # 名字带 Lite，但实测配额是 10 RPM / 20 RPD，只有 3.5-lite 的 1/25。
     # 必须按非 Lite 记账，否则第 21 次就撞 429。
+    # 2026-12-26 ListModels 未列，Round 2 实测 HTTP 200 可用（1.66s）。
     "gemini-2.5-flash-lite": {
         "limit_rpm": 10,
         "limit_rpd": 20,
@@ -95,6 +98,27 @@ CANONICAL_MODELS = {
         "tier": "flash",
         "is_core": False,
         "category": "预览通道",
+    },
+    # 2026-12-26 AI Studio 快照新增可直连文本模型（5 RPM / 250K TPM / 20 RPD，ListModels 支持 generateContent）。
+    # 第 1 轮先放 UNCOMMON_MODELS：限流器与面板精确按 5/20 记账，暂不进入默认聊天降级链。
+    # Round 2 实测：gemini-helium HTTP 200 可用（6.77s）；gemini-4-hydrogen 30s ReadTimeout（未返回 404/429，待长超时复测）。
+    "gemini-helium": {
+        "limit_rpm": 5,
+        "limit_rpd": 20,
+        "limit_tpd": 3_000_000,
+        "tpm": 250_000,
+        "tier": "flash",
+        "is_core": False,
+        "category": "Helium 文本",
+    },
+    "gemini-4-hydrogen": {
+        "limit_rpm": 5,
+        "limit_rpd": 20,
+        "limit_tpd": 3_000_000,
+        "tpm": 250_000,
+        "tier": "flash",
+        "is_core": False,
+        "category": "Hydrogen 文本",
     },
     "gemma-4-31b-it": {
         "limit_rpm": 30,
@@ -144,6 +168,8 @@ CANONICAL_MODELS = {
 # 作用：显式指定模型名仍可路由，但自动降级链与默认候选集不包含它们。
 UNCOMMON_MODELS = (
     "gemini-3-flash-preview",
+    "gemini-helium",
+    "gemini-4-hydrogen",
     "gemma-4-31b-it",
     "gemma-4-26b-a4b-it",
     "gemini-embedding-001",
@@ -163,6 +189,9 @@ DEPRECATED_MODELS = frozenset(
         "gemini-1.5-pro",
         "gemini-3-flash",
         "gemini-3.1-pro-preview",
+        "gemini-4-neon",
+        "gemini-4-carbon",
+        "gemini-4-argon",
     }
 )
 

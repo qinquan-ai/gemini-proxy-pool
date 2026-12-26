@@ -99,7 +99,7 @@ DEFAULTS: dict[str, str] = {
     ConfigKey.RATE_LIMIT_COOLDOWN_SECONDS: "5",
     ConfigKey.TRANSIENT_COOLDOWN_SECONDS: "3",
     ConfigKey.KEY_POOL_STATE_FILE: "data/key_pool_state.json",
-    ConfigKey.TIMEOUT_LITE_FLOOR_S: "20",
+    ConfigKey.TIMEOUT_LITE_FLOOR_S: "3",
     ConfigKey.TIMEOUT_LITE_DEFAULT_S: "40",
     ConfigKey.TIMEOUT_LITE_CEIL_S: "90",
     ConfigKey.TIMEOUT_FLASH_FLOOR_S: "45",

@@ -47,10 +47,11 @@ Google AI Studio 免费层对不同模型配额差异巨大，选错模型极易
 
 1. **第一梯队·额度天花板（强烈推荐作为默认模型）**：
    - **`gemini-3.5-flash-lite`** / **`gemini-3.1-flash-lite`**：**500 RPD (每日 500 次)**，15 RPM，支持多模态与音频，高频对话与批量任务首选。
-2. **第二梯队·旗舰大模型（长文本与复杂多模态）**：
-   - **`gemini-3.8-flash`** / **`gemini-3.7-flash`** / **`gemini-3.6-flash`** / **`gemini-3.5-flash`**：**20 RPD (每日仅 20 次)**，5 RPM，额度较为紧俏，建议留给深度视频分析或关键复杂推理。（注：`gemini-2.5-flash` 官方已下线不可用）
+2. **第二梯队·主力与显式文本模型（长文本与复杂多模态）**：
+   - **`gemini-3.8-flash`** / **`gemini-3.7-flash`** / **`gemini-3.6-flash`** / **`gemini-3.5-flash`** / **`gemini-2.5-flash`**：**20 RPD (每日仅 20 次)**，5 RPM；**`gemini-2.5-flash-lite`** 同属 20 RPD（10 RPM）。其中 `gemini-2.5-flash` 在 2026-12-26 限流页已不单列，保留兼容待复测；`gemini-2.0-flash`、`gemini-2.5-pro`、`gemini-4-neon`、`gemini-4-carbon` 为 0 配额/已下线不可用。
+   - **`gemini-helium`** / **`gemini-4-hydrogen`** / **`gemini-3-flash-preview`**：**20 RPD**，5 RPM；归入 `UNCOMMON_MODELS`，仅显式指定时路由，不自动进入聊天默认降级链。
 3. **第三梯队·超大并发纯文本**：
-   - **`gemma-4-31b-it`** / **`gemma-4-26b-a4b-it`**：**14,400 RPD (每日 1.44 万次)**，30 RPM，轻量文本任务无限畅享。
+   - **`gemma-4-31b-it`** / **`gemma-4-26b-a4b-it`**：**14,400 RPD (每日 1.44 万次)**，30 RPM，TPM 16K，适合轻量短文本任务。
 
 ## 安全默认值
 
@@ -89,7 +90,7 @@ burst = round(rpm × 0.2)        至少 1
 - 并发数不是闸门。原来写死的 `DEFAULT_MODEL_CONCURRENCY` 已删除，吞吐只由令牌与 RPD 决定。
 - 全部候选不可用时返回 `429`（带 `X-Slot-Reason` 与 `X-Slot-Retry-After-Ms`），不再无限重扫。
 
-请求超时分三档（lite 20/40/90 秒，flash 45/90/180 秒，text 40/75/150 秒）。
+请求超时分三档（lite 3/40/90 秒，flash 45/90/180 秒，text 40/75/150 秒）。
 调用方用 `X-Request-Timeout-Ms` 报预算：低于 floor 直接 `400 deadline_below_floor`
 （不占槽、不扣令牌、不记账），高于 ceiling 截断执行。
 
@@ -292,7 +293,7 @@ StudioKey 提供了一套专用的 CLI 工具集，支持可视化配额看板�
 
 ### 1. AI Studio 真实配额看板与微信式无缝长截图 (`snapshot`)
 
-自动启动独立可视 Chrome，复用免登 Profile 导航至 Google AI Studio 配额看板，抓取 44 个模型的真实指标并无缝拼接长图：
+自动启动独立可视 Chrome，复用免登 Profile 导航至 Google AI Studio 配额看板，抓取 57 个模型的真实指标并无缝拼接长图：
 
 ```powershell
 python -m app.cli snapshot
@@ -304,7 +305,7 @@ python -m app.cli snapshot
   3. **AI Agent 容量规划 (Agent Capacity Planning)**：AI Agent 批量调度前读取此快照，动态规划并发上限，避免盲目超频导致账号被禁。
 - **产物文件**：
   - `logs/snapshots/ai_studio_quota_<timestamp>_long.png`：无缝拼接的 6000+ 像素超高清微信式长截图。
-  - `logs/snapshots/ai_studio_quota_<timestamp>.json`：44 个模型结构化 RPM/RPD 指标。
+  - `logs/snapshots/ai_studio_quota_<timestamp>.json`：57 个模型结构化 RPM/RPD 指标。
   - `logs/snapshots/ai_studio_network_rpc_<timestamp>.json`：拦截到的后台 Quota RPC 原生响应包。
 
 ### 2. 9 并发极速视频深度分析引擎 (`batch`)

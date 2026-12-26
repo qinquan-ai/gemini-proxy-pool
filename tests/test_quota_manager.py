@@ -18,7 +18,7 @@ class QuotaManagerTests(unittest.TestCase):
     def setUp(self):
         self.clock = MutableClock(1757300000.0) # Fixed timestamp
         self.manager = KeyManager(
-            keys_value="primary|key-one,secondary|key-two",
+            keys_value="101|key-one,102|key-two",
             clock=self.clock,
         )
 
@@ -49,7 +49,7 @@ class QuotaManagerTests(unittest.TestCase):
             self.assertIsNotNone(acq)
             served.add(acq["name"])
             self.manager.mark_success(acq["key"], model="gemini-3.5-flash")
-        self.assertEqual(served, {"primary", "secondary"})
+        self.assertEqual(served, {"account-101", "account-102"})
 
         # 两个 Key 都耗尽后该模型不可用
         self.assertIsNone(self.manager.acquire_key(model="gemini-3.5-flash"))
@@ -61,7 +61,7 @@ class QuotaManagerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp_dir:
             state_file = Path(temp_dir) / "state.json"
             mgr = KeyManager(
-                keys_value="primary|key-one",
+                keys_value="101|key-one",
                 clock=self.clock,
                 state_file=state_file,
             )

@@ -252,7 +252,7 @@ class TokenBucketTests(unittest.TestCase):
 
     def test_13_timeout_profiles(self):
         lite = build_model_quota("gemini-3.5-flash-lite").timeouts
-        self.assertEqual((lite.floor_s, lite.default_s, lite.ceiling_s), (20.0, 40.0, 90.0))
+        self.assertEqual((lite.floor_s, lite.default_s, lite.ceiling_s), (3.0, 40.0, 90.0))
         flash = build_model_quota("gemini-3.8-flash").timeouts
         self.assertEqual((flash.floor_s, flash.default_s, flash.ceiling_s), (45.0, 90.0, 180.0))
         text = build_model_quota("gemma-4-31b-it").timeouts
@@ -261,7 +261,31 @@ class TokenBucketTests(unittest.TestCase):
         self.assertEqual(lite.clamp(None), (40.0, None))
         self.assertEqual(lite.clamp(25), (25.0, None))
         self.assertEqual(lite.clamp(500), (90.0, "deadline_truncated"))
-        self.assertEqual(lite.clamp(5), (None, "deadline_below_floor"))
+        self.assertEqual(lite.clamp(1), (None, "deadline_below_floor"))
+
+    def test_14_new_text_models_quota_and_isolation(self):
+        from app.gateway.capability.keypool.catalog import (
+            CANONICAL_MODELS,
+            DEPRECATED_MODELS,
+            PRIMARY_MODELS,
+            UNCOMMON_MODELS,
+        )
+
+        for model in ("gemini-helium", "gemini-4-hydrogen"):
+            self.assertIn(model, CANONICAL_MODELS)
+            self.assertIn(model, UNCOMMON_MODELS)
+            self.assertNotIn(model, PRIMARY_MODELS)
+            q = build_model_quota(model)
+            self.assertEqual((q.rpm, q.rpd, q.tpm, q.tier), (5, 20, 250_000, "flash"))
+            self.assertEqual(
+                (q.timeouts.floor_s, q.timeouts.default_s, q.timeouts.ceiling_s),
+                (45.0, 90.0, 180.0),
+            )
+            self.assertLessEqual(q.burst + 60 * q.rate, q.rpm + 1e-9)
+
+        for zero_model in ("gemini-4-neon", "gemini-4-carbon", "gemini-4-argon"):
+            self.assertIn(zero_model, DEPRECATED_MODELS)
+            self.assertNotIn(zero_model, CANONICAL_MODELS)
 
 
 if __name__ == "__main__":

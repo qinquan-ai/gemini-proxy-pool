@@ -5,7 +5,7 @@ import httpx
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
-os.environ["GEMINI_KEYS"] = "test|fake-key"
+os.environ["GEMINI_KEYS"] = "1|fake-key"
 os.environ["KEY_POOL_STATE_FILE"] = ""
 
 from app.gateway.capability.protocol.thought_signatures import thought_signature_store

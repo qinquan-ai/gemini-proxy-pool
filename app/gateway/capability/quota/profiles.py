@@ -60,7 +60,7 @@ def build_timeout_profiles() -> dict[str, TimeoutProfile]:
     return {
         "lite": TimeoutProfile(
             "lite",
-            _env_float("TIMEOUT_LITE_FLOOR_S", 20.0),
+            _env_float("TIMEOUT_LITE_FLOOR_S", 3.0),
             _env_float("TIMEOUT_LITE_DEFAULT_S", 40.0),
             _env_float("TIMEOUT_LITE_CEIL_S", 90.0),
             ttfb,
